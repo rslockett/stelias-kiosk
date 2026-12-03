@@ -94,27 +94,33 @@ window.KIOSK_CONFIG = {
 
 
   /* --------------------------------------------------------------------------
-     4. SIGN-UPS  (Coffee Hour host, Holy Bread)
+     4. SIGN-UPS  (Coffee Hour host, Holy Bread, Coffee Hour clean-up)
      --------------------------------------------------------------------------
-     Two more tabs in the same Sheet, each published to the web exactly like
+     Three more tabs in the same Sheet, each published to the web exactly like
      the Announcements tab (File -> Share -> Publish to web -> that tab ->
      CSV). One row per person who has signed up: Date, Name, Signed Up At.
      A Sunday with no row for it is simply open.
 
      signupUrl is what people scan on the kiosk and land on: signup.html on
-     this same site, with ?type=coffee or ?type=bread. If you would rather not
+     this same site, with ?type=coffee, ?type=bread or ?type=cleanup. If you
+     would rather not
      have the GitHub Pages address on the QR code, point a domain you control
      at it — the kiosk displays whatever URL is entered here.
 
-     These two do not rotate. They stand in a column of their own down the
+     These do not rotate. They stand in a column of their own down the
      right-hand side of the screen, always visible, listing every upcoming
      Sunday with who has it and which are still open. Somebody who decides to
      host does not have to wait for a slide to come round before they can
      scan anything — which is the entire reason a sign-up is on the wall.
 
      Leave a pair blank to leave that sign-up off the screen entirely. Leave
-     both blank and the column disappears; the announcements then have the
+     them all blank and the column disappears; the announcements then have the
      full width back, exactly as before.
+
+     The column fits whatever is configured: with three sign-ups in it each
+     card lists fewer Sundays than with two, because the rail measures itself
+     and trims rather than letting a card run off the bottom of the screen.
+     The page behind each QR code still lists every Sunday either way.
 
      Put the real address here, never a tinyurl. A QR code has no trouble with
      a long address — it just draws a slightly denser square — and a shortener
@@ -131,6 +137,17 @@ window.KIOSK_CONFIG = {
   holyBread: {
     csvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRKHWTgqqt76qjc_U3VU9xdNLUJpDKjnnl2o_Hm7g85vC_Zy8-Hhiir28naTV25GW98_PWvjHF26hj5/pub?gid=637926506&single=true&output=csv',
     signupUrl: 'https://rslockett.github.io/stelias-kiosk/signup.html?type=bread',
+  },
+
+  // Clearing up after coffee hour: stacking chairs, wiping tables, the dishes.
+  //
+  // csvUrl is blank until the "Coffee Hour Clean-Up" tab exists and has been
+  // published to the web (File -> Share -> Publish to web -> that tab -> CSV),
+  // and a blank csvUrl simply leaves this sign-up off the television and off
+  // the page. Paste the published address in and it appears on both.
+  coffeeCleanup: {
+    csvUrl: '',
+    signupUrl: 'https://rslockett.github.io/stelias-kiosk/signup.html?type=cleanup',
   },
 
   /* --------------------------------------------------------------------------

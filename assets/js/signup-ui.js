@@ -35,9 +35,18 @@
       subtitle: 'Pick a Sunday to bake the prosphora for Liturgy.',
       markFasting: false,
     },
+    cleanup: {
+      csvUrl: (CFG.coffeeCleanup || {}).csvUrl,
+      title: 'Coffee Hour Clean-Up',
+      subtitle: 'Pick a Sunday to stay a few minutes after and help clear up.',
+      // The fast tells a host what food to bring. It tells whoever is
+      // stacking the chairs nothing, so it isn't marked here.
+      markFasting: false,
+    },
   };
 
-  const typeKey = new URLSearchParams(location.search).get('type') === 'bread' ? 'bread' : 'coffee';
+  const asked = new URLSearchParams(location.search).get('type');
+  const typeKey = Object.prototype.hasOwnProperty.call(TYPES, asked) ? asked : 'coffee';
   const type = TYPES[typeKey];
 
   const titleEl = document.getElementById('page-title');

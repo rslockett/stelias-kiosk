@@ -92,6 +92,7 @@ var TOTAL_WIDTH = HEADERS.length + STAMP_HEADERS.length;
 var SIGNUP_SHEETS = {
   coffee: 'Coffee Hour',
   bread: 'Holy Bread',
+  cleanup: 'Coffee Hour Clean-Up',
 };
 var SIGNUP_HEADERS = ['Date', 'Name', 'Signed Up At'];
 
@@ -151,7 +152,7 @@ function doPost(e) {
 }
 
 /**
- * Claim a Coffee Hour or Holy Bread Sunday. No secret is required — anyone
+ * Claim a Coffee Hour, Holy Bread or Clean-Up Sunday. No secret is required — anyone
  * with the sign-up link can use this, the same as filling out a paper sheet
  * on the narthex table.
  *

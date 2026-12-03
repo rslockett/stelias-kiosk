@@ -592,8 +592,15 @@ body::after {
    Sundays and a scannable code, come to within a few pixels of the rail's
    full height at 1080p. Stacking the code under the list rather than beside
    the title overflows it outright — the QR sits in the header for that reason,
-   not for looks. Any change here should be checked against a 1920x1080 window
-   with both sign-ups configured and six weeks showing. */
+   not for looks.
+
+   How many Sundays each card lists is no longer decided here, or anywhere
+   else in a source file: fitRail() in app.js measures the drawn cards against
+   the rail and takes rows off the longest until they fit. What this file
+   decides is what a row costs — type sizes, padding, the size of the codes —
+   and .rail--three below buys back the room a third sign-up needs. Any change
+   here should still be checked against a 1920x1080 window with all three
+   sign-ups configured. */
 .rail {
   position: relative;
   min-width: 0;
@@ -747,6 +754,29 @@ body::after {
 .rail--one .card__count { font-size: 2.1vh; }
 .rail--one .card__scan { font-size: 1.7vh; }
 .rail--one .card__row { font-size: 2.3vh; padding: 0.32em 0.7em; }
+
+/* Three sign-ups in the height two were drawn for.
+   ----------------------------------------------------------------------------
+   Left alone, fitRail() would pay for the third card entirely out of the
+   Sunday lists — three cards of three rows, each barely answering "is there a
+   Sunday free?". The cheaper savings are here instead: a third header is a
+   third code, a third title and a third count line, and those are the parts
+   that can give up a little without losing their job.
+
+   The codes come down from 11vh to 9vh, which is still comfortably scannable
+   from a few feet at 1080p — a phone camera needs far less than the eye does.
+   The rest is breathing room: smaller gaps between cards and inside the
+   headers, a shade less padding on each row. Nothing here changes the type
+   that carries meaning — the dates and the names hold their size, because a
+   list nobody can read from across the hall is not worth the space it saves. */
+.rail--three { gap: 0.8vh; padding: 1.6vh 1.5vw; }
+.rail--three .card + .card { padding-top: 0.8vh; }
+.rail--three .card__head { gap: 0.9vh; margin-bottom: 0.45vh; }
+.rail--three .qr__frame { width: 7vh; padding: 0.4vh; }
+.rail--three .card__title { font-size: 2.1vh; letter-spacing: 0.1em; }
+.rail--three .card__count { margin-top: 0.25vh; font-size: 1.6vh; }
+.rail--three .card__scan { margin-top: 0.35vh; font-size: 1.4vh; }
+.rail--three .card__row { padding-top: 0.17em; padding-bottom: 0.17em; }
 
 /* ----------------------------------------------------------------- band -- */
 

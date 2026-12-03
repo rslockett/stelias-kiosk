@@ -128,12 +128,13 @@
     }
 
     // However many weeks signup.html is configured to list, the column beside
-    // the announcements has room for exactly this many. Two cards, each six
-    // Sundays deep and each with a code big enough to scan, come to within a
-    // few pixels of the full height of that column at 1080p — a seventh row
-    // does not fit without shrinking the type below what a phone-holding
-    // adult can comfortably read. signup.html shows the full list regardless;
-    // this cap is a kiosk-display concern only.
+    // the announcements never lists more than this. It is a ceiling, not the
+    // number shown: fitRail() in app.js measures the drawn cards against the
+    // column and takes rows off until they fit, which is how two sign-ups and
+    // three end up with different depths on the same screen. Six is the
+    // ceiling because a seventh row needs type smaller than a phone-holding
+    // adult can comfortably read at 1080p. signup.html shows the full list
+    // regardless; this cap is a kiosk-display concern only.
     const RAIL_ROW_CAP = 6;
 
     function toCard(rows) {

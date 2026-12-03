@@ -181,6 +181,7 @@
     const cfg = global.KIOSK_CONFIG;
     [['coffee hour', cfg.coffeeHour && cfg.coffeeHour.signupUrl],
      ['holy bread', cfg.holyBread && cfg.holyBread.signupUrl],
+     ['clean-up', cfg.coffeeCleanup && cfg.coffeeCleanup.signupUrl],
      ['welcome', cfg.welcome && cfg.welcome.formUrl]].forEach(pair => {
       if (!pair[1]) return;
       assert(!global.Eml.isShortenedUrl(pair[1]),

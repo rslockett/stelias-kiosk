@@ -376,14 +376,23 @@
    * few times a week, not a few times a minute.
    */
 
-  const railCards = { coffee: null, bread: null };
+  // Always drawn in this order, so the rail doesn't reshuffle itself
+  // depending on which sheet answered first.
+  const RAIL_ORDER = ['coffee', 'bread', 'cleanup'];
+  const RAIL_SOURCE_NAMES = {
+    coffee: 'the coffee sign-up',
+    bread: 'the bread sign-up',
+    cleanup: 'the clean-up sign-up',
+  };
+
+  const railCards = { coffee: null, bread: null, cleanup: null };
 
   function onSignupCard(kind, card) {
     console.log('[kiosk] ' + kind + ' sign-up updated:',
       card ? card.entries.length + ' Sundays, ' + card.openCount + ' open' : 'not configured');
     railCards[kind] = card;
     renderRail();
-    sourceReported(kind === 'coffee' ? 'the coffee sign-up' : 'the bread sign-up');
+    sourceReported(RAIL_SOURCE_NAMES[kind]);
   }
 
   /* ------------------------------------------------------------------ band -- */
@@ -448,24 +457,100 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  /*
+   * A card still worth having. Below this a sign-up stops answering the
+   * question somebody walks up to it with — "is there a Sunday free?" — and
+   * the honest thing would be to leave it off the screen rather than show a
+   * stub. In practice three cards reach this floor only on a short screen.
+   */
+  const RAIL_MIN_ROWS = 3;
+
   function renderRail() {
     if (!railEl || !stagewrapEl) return;
 
-    // Coffee Hour above Holy Bread, always in that order, so the rail doesn't
-    // reshuffle itself depending on which of the two answered first.
-    const cards = [railCards.coffee, railCards.bread].filter(Boolean);
+    const cards = RAIL_ORDER.map(kind => railCards[kind]).filter(Boolean);
 
     railEl.hidden = cards.length === 0;
-    // Neither one configured: the column goes away entirely and the
-    // announcements have the full width back, exactly as they used to.
+    // None configured: the column goes away entirely and the announcements
+    // have the full width back, exactly as they used to.
     stagewrapEl.classList.toggle('has-rail', cards.length > 0);
     railEl.classList.toggle('rail--one', cards.length === 1);
+    // Three sign-ups share the height two used to have. The type and the
+    // codes come down a step to pay for it — see kiosk.css.
+    railEl.classList.toggle('rail--three', cards.length >= 3);
 
     railEl.innerHTML = '';
     cards.forEach(card => railEl.appendChild(global.Slide.buildSignupCardEl(card)));
+    fitRail(cards);
 
     // The stage may have just changed width. Nothing to do about it here —
     // watchStageSize below notices and re-fits whatever is on it.
+  }
+
+  /**
+   * The same card, cut to its first `rows` Sundays — and told the truth about
+   * it. countLine() in slide.js reads both numbers ("2 of the next 6 Sundays
+   * open"), so trimming the list without recounting the open ones would put a
+   * sentence on the wall that disagrees with the rows underneath it.
+   */
+  function trimCard(card, rows) {
+    const entries = card.entries.slice(0, rows);
+    return Object.assign({}, card, {
+      entries,
+      openCount: entries.filter(e => !e.filled).length,
+    });
+  }
+
+  /** Does everything in the rail sit inside the rail? */
+  function railFits() {
+    const style = getComputedStyle(railEl);
+    const pad = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    const gap = parseFloat(style.rowGap || style.gap) || 0;
+    const kids = Array.from(railEl.children);
+    if (!kids.length) return true;
+
+    const content = kids.reduce((sum, el) => sum + el.getBoundingClientRect().height, 0) +
+      gap * (kids.length - 1);
+    // A hair of slack: sub-pixel rounding on vh units should not cost a row.
+    return content <= railEl.clientHeight - pad + 0.5;
+  }
+
+  /*
+   * Fit the cards to the column by measuring them.
+   *
+   * Two cards of six Sundays came to within a few pixels of the rail at
+   * 1080p, which is why six was hard-coded for years. A third sign-up makes
+   * that arithmetic wrong, and the number it should be instead depends on
+   * the screen, the fonts that actually loaded, and how many sign-ups are
+   * configured — none of which a constant in a source file knows.
+   *
+   * So: draw every card at its full depth, then take a row off the longest
+   * one until the column holds. Ties go to the lowest card, so the Sunday
+   * list at the top of the rail — the one at eye level — stays the deepest.
+   */
+  function fitRail(cards) {
+    if (!cards.length) return;
+
+    const rows = cards.map(card => card.entries.length);
+
+    for (let guard = 0; guard < 60; guard++) {
+      if (railFits()) break;
+
+      let pick = -1;
+      let most = RAIL_MIN_ROWS;
+      rows.forEach((n, i) => { if (n >= most) { most = n; pick = i; } });
+      if (pick < 0) break;   // every card is already at the floor
+
+      rows[pick] -= 1;
+      railEl.replaceChild(
+        global.Slide.buildSignupCardEl(trimCard(cards[pick], rows[pick])),
+        railEl.children[pick]);
+    }
+
+    const trimmed = rows.some((n, i) => n < cards[i].entries.length);
+    if (trimmed) {
+      console.log('[kiosk] rail fitted to ' + rows.join('/') + ' Sundays');
+    }
   }
 
   function onLiturgicalSlide(slide) {
@@ -508,6 +593,7 @@
       global.liturgicalSource && global.liturgicalSource.refresh();
       global.coffeeSignupSource && global.coffeeSignupSource.refresh();
       global.breadSignupSource && global.breadSignupSource.refresh();
+      global.cleanupSignupSource && global.cleanupSignupSource.refresh();
       global.weatherSource && global.weatherSource.refresh();
     } else if (e.key === 'u') {
       // Update to the newest version of the kiosk itself, now, without
@@ -717,6 +803,7 @@
       "the day's saints",
       'the coffee sign-up',
       'the bread sign-up',
+      'the clean-up sign-up',
       'the announcements',
     ]);
 
@@ -742,6 +829,15 @@
       qrLabel: 'Scan to bake',
       markFasting: false,
     }).on(card => onSignupCard('bread', card)).start();
+
+    global.cleanupSignupSource = global.SignupData.createKioskSource({
+      kind: 'cleanup',
+      title: 'Clean-Up',
+      csvUrl: (CFG.coffeeCleanup || {}).csvUrl,
+      qrUrl: (CFG.coffeeCleanup || {}).signupUrl,
+      qrLabel: 'Scan to help',
+      markFasting: false,
+    }).on(card => onSignupCard('cleanup', card)).start();
 
     global.kioskSource = global.Deck
       .createDeckSource(CFG.sheetCsvUrl)
@@ -785,6 +881,10 @@
       // those would crossfade the same slide forever.
       if (Math.abs(w - lastW) < 2 && Math.abs(h - lastH) < 2) return;
       lastW = w; lastH = h;
+      // The rail's depth was measured against a height it may no longer
+      // have. Redraw it before the slide, so the slide is fitted to the
+      // stage the rail has finished taking its share of.
+      renderRail();
       if (!holdingFirstSlide && deck.length && currentEl) show(index);
     };
 
