@@ -141,12 +141,8 @@ window.KIOSK_CONFIG = {
 
   // Clearing up after coffee hour: stacking chairs, wiping tables, the dishes.
   //
-  // csvUrl is blank until the "Coffee Hour Clean-Up" tab exists and has been
-  // published to the web (File -> Share -> Publish to web -> that tab -> CSV),
-  // and a blank csvUrl simply leaves this sign-up off the television and off
-  // the page. Paste the published address in and it appears on both.
   coffeeCleanup: {
-    csvUrl: '',
+    csvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRKHWTgqqt76qjc_U3VU9xdNLUJpDKjnnl2o_Hm7g85vC_Zy8-Hhiir28naTV25GW98_PWvjHF26hj5/pub?gid=1283944442&single=true&output=csv',
     signupUrl: 'https://rslockett.github.io/stelias-kiosk/signup.html?type=cleanup',
   },
 

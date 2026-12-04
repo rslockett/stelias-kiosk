@@ -504,9 +504,9 @@ corner artwork is drawn far larger than it looks like it needs to be.
 
 ---
 
-## Coffee Hour and Holy Bread sign-ups
+## Coffee Hour, Holy Bread and Clean-Up sign-ups
 
-These two don't rotate. They stand in a column of their own down the
+These don't rotate. They stand in a column of their own down the
 right-hand side of the screen, permanently — every upcoming Sunday, who has
 it, which are still open, and a code to scan — while the announcements come
 and go on the left.
@@ -522,8 +522,8 @@ the one true copy, a page reads it, and a QR code is how people get there. There
 page (`signup.html`) is part of this same site, and it writes back to the
 Sheet through the same Apps Script that "Make it live" already uses.
 
-Each is a tab in the Sheet — **Coffee Hour** and **Holy Bread** — with three
-columns: **Date**, **Name**, **Signed Up At**. One row per person who has
+Each is a tab in the Sheet — **Coffee Hour**, **Holy Bread** and **Coffee
+Hour Clean-Up** — with three columns: **Date**, **Name**, **Signed Up At**. One row per person who has
 claimed a Sunday. A Sunday with no row is simply open; nobody has to
 pre-fill weeks nobody has signed up for yet. As with announcements, you can
 edit these tabs by hand instead of through the sign-up page, and the TV will
@@ -536,22 +536,25 @@ because sign-ups are somehow slower.
 
 ### Setting it up
 
-1. In the same Google Sheet the announcements live in, add two tabs named
-   exactly **Coffee Hour** and **Holy Bread**, each with the header row
-   `Date  Name  Signed Up At`.
+1. In the same Google Sheet the announcements live in, add three tabs named
+   exactly **Coffee Hour**, **Holy Bread** and **Coffee Hour Clean-Up**, each
+   with the header row `Date  Name  Signed Up At`. The names have to match
+   `SIGNUP_SHEETS` in `sheet/Code.gs` character for character — that is how a
+   sign-up finds the tab to write to.
 2. Publish each one to the web as CSV, the same way you did for
    Announcements: **File → Share → Publish to web** → choose that tab →
    **Comma-separated values (.csv)** → **Publish**. Copy each address.
-3. In [`assets/js/config.js`](assets/js/config.js), paste those two
-   addresses into `coffeeHour.csvUrl` and `holyBread.csvUrl`.
+3. In [`assets/js/config.js`](assets/js/config.js), paste those addresses
+   into `coffeeHour.csvUrl`, `holyBread.csvUrl` and `coffeeCleanup.csvUrl`.
+   Leave one blank to keep that sign-up off the screen entirely.
 4. Sign-ups only work if **one-click publish** (`sheet/Code.gs`) is already
    set up — see *One-click publish* above. Unlike announcements, there's no
    manual fallback for sign-ups; if `publishUrl` is blank, the sign-up page
    says so plainly rather than pretending to work. If you set up `Code.gs`
    after it was first deployed, redeploy it (**Deploy → Manage deployments →
    pencil icon → New version → Deploy**) so the new sign-up handling is live.
-5. Set `coffeeHour.signupUrl` and `holyBread.signupUrl` to the address people
-   should land on — `signup.html?type=coffee` and `signup.html?type=bread`
+5. Set each `signupUrl` to the address people should land on —
+   `signup.html?type=coffee`, `?type=bread` and `?type=cleanup`
    on wherever this site ends up hosted. **This is the one place your site's
    real address becomes visible to a stranger** — it's what's encoded in the
    QR code and printed on screen. If you'd rather it not show your GitHub
@@ -785,11 +788,11 @@ It's too long. See "Keep the links short" above.
 `coffeeHour.csvUrl`/`holyBread.csvUrl` are set, but `publishUrl` in
 config.js is blank — one-click publish (`sheet/Code.gs`) has to be set up
 before people can actually claim a Sunday. See *One-click publish* and
-*Coffee Hour and Holy Bread sign-ups* above.
+*Coffee Hour, Holy Bread and Clean-Up sign-ups* above.
 
 **Someone signed up but the TV still says Open.**
 Give it a few minutes — the same publish lag "Make it live" has. If it's
-been longer than five, check the Coffee Hour/Holy Bread tab directly; the
+been longer than five, check that sign-up's tab directly; the
 row is either missing (the sign-up didn't save — check `Code.gs` is
 deployed with the latest version) or present but the CSV publish is stale
 (re-publish that tab to the web).
@@ -811,7 +814,7 @@ Lower it, or set it to 0, if it pulls attention off the announcement.
 ```
 index.html          the screen in the hall
 import.html         the editor — the page everyone opens
-signup.html         Coffee Hour / Holy Bread sign-up — ?type=coffee or ?type=bread
+signup.html         Sign-up page — ?type=coffee, ?type=bread or ?type=cleanup
 preview.html        one slide, drawn as the TV draws it; used twice by the
                     editor — once visibly, once hidden off-screen to measure
                     every announcement's true fit
