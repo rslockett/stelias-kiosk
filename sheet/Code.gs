@@ -188,13 +188,34 @@ function handleSignup(payload) {
 
     var wantKey = dateKey(date);
     var data = sheet.getDataRange().getValues();
+    var emptyRow = 0;
+
+    // Scan the whole tab before writing anything. A name anywhere for this
+    // date means it is taken, wherever that row happens to sit; and a row
+    // carrying this date with nobody in it is the row this sign-up belongs
+    // in. The scan does not stop at the first empty one it finds, because a
+    // *later* row could still be the one holding a name.
     for (var i = 1; i < data.length; i++) {
-      if (dateKey(data[i][0]) === wantKey && String(data[i][1]).trim() !== '') {
+      if (dateKey(data[i][0]) !== wantKey) continue;
+      if (String(data[i][1]).trim() !== '') {
         return jsonOut({ ok: false, error: 'That Sunday was just taken by someone else.' });
       }
+      if (!emptyRow) emptyRow = i + 1;        // getValues is 0-based, rows are 1-based
     }
 
-    sheet.appendRow([date, name, new Date().toISOString()]);
+    if (emptyRow) {
+      // Somebody's name was rubbed out of this row by hand -- they could not
+      // do it after all -- and this is the person taking their place. Write
+      // them into that row rather than adding a second one for the same
+      // Sunday. Two rows for one date is not wrong on the screens, which read
+      // the name and ignore the empty row, but it is wrong in the one place
+      // anybody checks when the screens are in doubt: open the tab to see who
+      // has January 10th and the first row you find for it is blank.
+      sheet.getRange(emptyRow, 1, 1, SIGNUP_HEADERS.length)
+           .setValues([[date, name, new Date().toISOString()]]);
+    } else {
+      sheet.appendRow([date, name, new Date().toISOString()]);
+    }
     return jsonOut({ ok: true });
   } finally {
     lock.releaseLock();

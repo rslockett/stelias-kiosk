@@ -86,6 +86,18 @@ Run it after touching `eml.js`, `import.js` or `import-ui.js`. When a new kind o
 mangling turns up, add the shape to `sample/newsletter-fixture.eml.txt` and the
 check to `tests/import.test.js`, then fix it — that way it can only happen once.
 
+The sign-up rules have their own checks, because `Code.gs` runs inside Google
+where nothing can reach it to try it:
+
+    node tests/signup.test.js
+
+They load `sheet/Code.gs` against a stand-in Sheet and exercise the part that
+decides where a name lands — including a name rubbed out by hand, which is how
+one Sunday ended up with two rows in it. Run them after touching `Code.gs`, and
+remember that passing here is not deployed: Apps Script keeps serving the
+version you last pushed with **Deploy → Manage deployments → pencil → New
+version → Deploy**.
+
 Never commit a real newsletter to try something out. They carry parishioner
 names, home emails and phone numbers, and this repository is published to GitHub
 Pages. `.gitignore` blocks `.eml` files for exactly that reason; keep the fixture
